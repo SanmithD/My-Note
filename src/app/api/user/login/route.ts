@@ -20,7 +20,17 @@ export const POST = async (req: NextRequest) => {
     }
 
     const token = GenerateToken(user._id.toString());
-    return NextResponse.json({ message: "Login success", token }, { status: 200 })
+
+    const response = NextResponse.json({ message: "login success" }, { status: 201 });
+    response.cookies.set("jwt", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60,
+      path: "/",
+    });
+
+    return response;
   } catch (error: unknown) {
     console.error(error)
     return NextResponse.json({ message: "Server Error" }, { status: 500 })
